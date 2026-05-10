@@ -1,0 +1,35 @@
+{
+  "best_model_name": "Logistic Regression",
+  "feature_cols": [
+    "age",
+    "gender",
+    "study_hours_per_day",
+    "attendance_rate",
+    "previous_grade",
+    "assignment_rate",
+    "participation_score",
+    "socioeconomic_status",
+    "internet_access",
+    "parental_education",
+    "extracurricular",
+    "tutoring",
+    "absences"
+  ],
+  "model_scores": {
+    "Logistic Regression": {
+      "accuracy": 85.42,
+      "auc": 0.93,
+      "cv_score": 84.58
+    },
+    "Random Forest": {
+      "accuracy": 81.67,
+      "auc": 0.9065,
+      "cv_score": 82.29
+    },
+    "Gradient Boosting": {
+      "accuracy": 82.08,
+      "auc": 0.9217,
+      "cv_score": 81.88
+    }
+  }
+}

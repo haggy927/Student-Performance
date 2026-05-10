@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduPredict — Student Performance AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0e1a;
+      --panel:     #111827;
+      --border:    #1f2d45;
+      --accent:    #3b82f6;
+      --accent2:   #06b6d4;
+      --green:     #10b981;
+      --amber:     #f59e0b;
+      --red:       #ef4444;
+      --text:      #e2e8f0;
+      --muted:     #64748b;
+      --heading:   'Syne', sans-serif;
+      --body:      'DM Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(59,130,246,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 30% at 80% 80%, rgba(6,182,212,0.08) 0%, transparent 50%);
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10,14,26,0.85);
+    }
+
+    .logo {
+      font-family: var(--heading);
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo span { color: var(--text); -webkit-text-fill-color: var(--text); }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem; }
+
+    .hero {
+      text-align: center;
+      padding: 3rem 1rem 2.5rem;
+    }
+
+    .hero h1 {
+      font-family: var(--heading);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -1px;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto 2rem;
+      line-height: 1.7;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .tab-btn {
+      font-family: var(--heading);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 0.55rem 1.4rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .tab-btn:hover:not(.active) { border-color: var(--accent); color: var(--text); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeUp 0.35s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── GRID ── */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.8rem;
+    }
+
+    .card-title {
+      font-family: var(--heading);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.3px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--body);
+      font-size: 0.9rem;
+      padding: 0.55rem 0.8rem;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus { border-color: var(--accent); }
+
+    .field select option { background: var(--panel); }
+
+    /* ── BUTTON ── */
+    .btn-predict {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 0.85rem;
+      font-family: var(--heading);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-predict:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-predict:active { transform: translateY(0); }
+
+    /* ── RESULT ── */
+    #result-panel { display: none; }
+
+    .result-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+    }
+
+    .risk-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--heading);
+      font-size: 1.4rem;
+      font-weight: 800;
+      padding: 0.4rem 1.2rem;
+      border-radius: 10px;
+      margin-bottom: 1.2rem;
+    }
+
+    .prob-bar-wrap { margin: 1.2rem 0; }
+    .prob-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .prob-bar {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .prob-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .advice-list { margin-top: 1.2rem; }
+    .advice-list h4 {
+      font-family: var(--heading);
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .advice-item {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      margin-bottom: 0.6rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .advice-item::before {
+      content: "→";
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 600px) { .stats-row { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: var(--heading);
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem; }
+
+    /* ── LOADER ── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── BULK UPLOAD ── */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+
+    .drop-zone:hover { border-color: var(--accent); }
+    .drop-zone p { color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem; }
+
+    #bulk-results { margin-top: 1.5rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th {
+      font-family: var(--heading);
+      font-size: 0.7rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.6rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td { padding: 0.7rem 1rem; border-bottom: 1px solid rgba(31,45,69,0.5); }
+    tr:hover td { background: rgba(59,130,246,0.04); }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .pill.high   { background: rgba(239,68,68,0.15);  color: var(--red); }
+    .pill.medium { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .pill.low    { background: rgba(16,185,129,0.15); color: var(--green); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Edu<span>Predict</span></div>
+  <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+    <div class="badge">ML — Final Year Project</div>
+  </div>
+  <div style="text-align:right; font-family:var(--heading); font-size:0.8rem; color:var(--muted); line-height:1.6;">
+    <div style="color:var(--text); font-weight:700;">HARUN AMINU</div>
+    <div>Matric No: 22/03SEN016</div>
+    <div>Department of Computer Science</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1>Predict Student Performance<br/>with <em>Machine Learning</em></h1>
+    <p>Enter student data below to instantly identify at-risk students and receive targeted educator recommendations.</p>
+  </div>
+
+  <!-- MODEL STATS -->
+  <div class="stats-row">
+    {% for name, scores in metadata.model_scores.items() %}
+    <div class="stat-card">
+      <div class="stat-num">{{ scores.accuracy }}%</div>
+      <div class="stat-label">{{ name }} Accuracy</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('single', this)">Single Student</button>
+    <button class="tab-btn"        onclick="switchTab('bulk',   this)">Bulk Upload (CSV)</button>
+    <button class="tab-btn"        onclick="switchTab('about',  this)">About the Model</button>
+  </div>
+
+  <!-- TAB: SINGLE STUDENT -->
+  <div id="tab-single" class="tab-content active">
+    <div class="grid-2">
+
+      <!-- FORM -->
+      <div class="card">
+        <div class="card-title">Student Information</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Age</label>
+            <input type="number" id="age" value="17" min="10" max="25"/>
+          </div>
+          <div class="field">
+            <label>Gender</label>
+            <select id="gender">
+              <option>Male</option><option>Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Study Hours / Day</label>
+            <input type="number" id="study_hours" value="3" min="0" max="12" step="0.5"/>
+          </div>
+          <div class="field">
+            <label>Attendance Rate (%)</label>
+            <input type="number" id="attendance" value="75" min="0" max="100"/>
+          </div>
+          <div class="field">
+            <label>Previous Grade (%)</label>
+            <input type="number" id="previous_grade" value="60" min="0" max="100"/>
+          </div>
+          <div class="field">
+            <label>Assignment Completion (%)</label>
+            <input type="number" id="assignment_rate" value="70" min="0" max="100"/>
+          </div>
+          <div class="field">
+            <label>Participation Score (1–10)</label>
+            <input type="number" id="participation" value="5" min="1" max="10"/>
+          </div>
+          <div class="field">
+            <label>Socioeconomic Status</label>
+            <select id="ses">
+              <option>Low</option><option selected>Medium</option><option>High</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Internet Access</label>
+            <select id="internet">
+              <option value="1">Yes</option><option value="0">No</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Parental Education</label>
+            <select id="parent_edu">
+              <option>None</option><option>Primary</option>
+              <option selected>Secondary</option><option>Tertiary</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Extracurricular</label>
+            <select id="extracurricular">
+              <option value="0">No</option><option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Has Tutoring</label>
+            <select id="tutoring">
+              <option value="0">No</option><option value="1">Yes</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Absences (days)</label>
+            <input type="number" id="absences" value="5" min="0" max="60"/>
+          </div>
+        </div>
+
+        <button class="btn-predict" id="predict-btn" onclick="predict()">
+          Run Prediction
+        </button>
+      </div>
+
+      <!-- RESULT -->
+      <div id="result-panel">
+        <div class="result-card">
+          <div class="card-title">Prediction Result</div>
+
+          <div id="risk-badge" class="risk-badge">—</div>
+
+          <div class="prob-bar-wrap">
+            <div class="prob-label">
+              <span>At-Risk Probability</span>
+              <span id="risk-pct">—</span>
+            </div>
+            <div class="prob-bar">
+              <div id="risk-fill" class="prob-fill" style="width:0%; background: var(--red)"></div>
+            </div>
+          </div>
+
+          <div class="prob-bar-wrap">
+            <div class="prob-label">
+              <span>On-Track Probability</span>
+              <span id="safe-pct">—</span>
+            </div>
+            <div class="prob-bar">
+              <div id="safe-fill" class="prob-fill" style="width:0%; background: var(--green)"></div>
+            </div>
+          </div>
+
+          <div class="advice-list">
+            <h4>Educator Recommendations</h4>
+            <div id="advice-items"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TAB: BULK -->
+  <div id="tab-bulk" class="tab-content">
+    <div class="card">
+      <div class="card-title">Upload Student CSV</div>
+      <p style="color:var(--muted); font-size:0.85rem; margin-bottom:1rem;">
+        CSV must include columns: age, gender, study_hours, attendance, previous_grade,
+        assignment_rate, participation, ses, internet, parent_edu, extracurricular, tutoring, absences
+      </p>
+
+      <div class="drop-zone" onclick="document.getElementById('csv-input').click()">
+        <div style="font-size:2rem;">📁</div>
+        <strong>Click to upload CSV</strong>
+        <p>or drag and drop here</p>
+      </div>
+      <input type="file" id="csv-input" accept=".csv" style="display:none" onchange="bulkUpload(this)"/>
+
+      <div id="bulk-results"></div>
+    </div>
+  </div>
+
+  <!-- TAB: ABOUT -->
+  <div id="tab-about" class="tab-content">
+    <div class="card">
+      <div class="card-title">Model Information</div>
+      <p style="margin-bottom:1rem; line-height:1.7; color:var(--muted)">
+        This system uses <strong style="color:var(--text)">{{ metadata.best_model_name }}</strong>
+        as the primary prediction engine, selected automatically from Logistic Regression,
+        Random Forest, and Gradient Boosting after cross-validation.
+      </p>
+
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Accuracy</th><th>AUC-ROC</th><th>CV Score</th></tr>
+        </thead>
+        <tbody>
+          {% for name, scores in metadata.model_scores.items() %}
+          <tr>
+            <td>{{ name }}{% if name == metadata.best_model_name %} ✓{% endif %}</td>
+            <td>{{ scores.accuracy }}%</td>
+            <td>{{ scores.auc }}</td>
+            <td>{{ scores.cv_score }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div style="margin-top:2rem;">
+        <div class="card-title">Features Used</div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:0.5rem;">
+          {% for feat in metadata.feature_cols %}
+          <span style="background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.2); border-radius:6px; padding:0.3rem 0.7rem; font-size:0.8rem; color:var(--accent2)">
+            {{ feat.replace("_", " ").title() }}
+          </span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+  function switchTab(name, btn) {
+    document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el.tagName === "SELECT" ? el.value : el.value;
+  }
+
+  async function predict() {
+    const btn = document.getElementById("predict-btn");
+    btn.innerHTML = '<span class="spinner"></span>Predicting…';
+    btn.disabled = true;
+
+    const payload = {
+      age:           getVal("age"),
+      gender:        getVal("gender"),
+      study_hours:   getVal("study_hours"),
+      attendance:    getVal("attendance"),
+      previous_grade:getVal("previous_grade"),
+      assignment_rate:getVal("assignment_rate"),
+      participation: getVal("participation"),
+      ses:           getVal("ses"),
+      internet:      getVal("internet"),
+      parent_edu:    getVal("parent_edu"),
+      extracurricular:getVal("extracurricular"),
+      tutoring:      getVal("tutoring"),
+      absences:      getVal("absences"),
+    };
+
+    try {
+      const res  = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+
+      if (!data.success) throw new Error(data.error);
+
+      // Show result panel
+      const panel = document.getElementById("result-panel");
+      panel.style.display = "block";
+
+      // Badge
+      const badge = document.getElementById("risk-badge");
+      badge.textContent = data.risk_level;
+      badge.style.background = data.color + "22";
+      badge.style.color       = data.color;
+      badge.style.border      = `1px solid ${data.color}44`;
+
+      // Bars
+      document.getElementById("risk-pct").textContent  = data.at_risk_prob + "%";
+      document.getElementById("safe-pct").textContent  = data.safe_prob    + "%";
+      setTimeout(() => {
+        document.getElementById("risk-fill").style.width = data.at_risk_prob + "%";
+        document.getElementById("safe-fill").style.width = data.safe_prob    + "%";
+      }, 50);
+
+      // Advice
+      const adviceWrap = document.getElementById("advice-items");
+      adviceWrap.innerHTML = data.advice.map(a =>
+        `<div class="advice-item">${a}</div>`
+      ).join("");
+
+    } catch(e) {
+      alert("Error: " + e.message);
+    } finally {
+      btn.innerHTML = "Run Prediction";
+      btn.disabled  = false;
+    }
+  }
+
+  async function bulkUpload(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const res  = await fetch("/bulk_predict", { method: "POST", body: formData });
+    const data = await res.json();
+
+    if (!data.success) { alert(data.error); return; }
+
+    const rows = data.results.map(r => `
+      <tr>
+        <td>${r.student_id}</td>
+        <td>${r.at_risk_prob}%</td>
+        <td><span class="pill ${r.risk_level.toLowerCase()}">${r.risk_level}</span></td>
+      </tr>
+    `).join("");
+
+    document.getElementById("bulk-results").innerHTML = `
+      <div style="margin:1rem 0; display:flex; gap:1rem; flex-wrap:wrap;">
+        <div class="stat-card" style="flex:1; min-width:120px">
+          <div class="stat-num">${data.total}</div>
+          <div class="stat-label">Students Processed</div>
+        </div>
+        <div class="stat-card" style="flex:1; min-width:120px">
+          <div class="stat-num" style="-webkit-text-fill-color:var(--red)">${data.at_risk_count}</div>
+          <div class="stat-label">High-Risk Students</div>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>Student ID</th><th>At-Risk Probability</th><th>Risk Level</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+</script>
+
+<footer style="
+  border-top: 1px solid var(--border);
+  margin-top: 4rem;
+  padding: 2rem;
+  text-align: center;
+  font-family: var(--body);
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 2;
+">
+  <div style="font-family:var(--heading); font-size:1rem; font-weight:700; color:var(--text); margin-bottom:0.4rem;">
+    HARUN AMINU
+  </div>
+  <div>Matric Number: 22/03SEN016</div>
+  <div>Department of Computer Science &nbsp;|&nbsp; Final Year Project 2025</div>
+  <div>Supervisor: Diekola</div>
+  <div style="margin-top:0.8rem; font-size:0.75rem;">
+    Machine Learning-Based Student Performance Prediction System
+  </div>
+</footer>
+
+</body>
+
+</body>
+</html>
